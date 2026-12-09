@@ -45,6 +45,7 @@ no UTC assumption is made.
 ```sh
 docker compose exec -T db psql -U incident_demo -d incident_demo -v ON_ERROR_STOP=1 -f /workspace/sql/02_reporting_queries.sql
 docker compose exec -T db psql -U incident_demo -d incident_demo -v ON_ERROR_STOP=1 -f /workspace/sql/03_postgres_smoke_checks.sql
+docker compose exec -T db psql -U incident_demo -d incident_demo -v ON_ERROR_STOP=1 -f /workspace/sql/04_daily_view_parity.sql
 python3 -m unittest discover -s tests -v
 ```
 
@@ -60,6 +61,14 @@ fixture invariant raises an exception and causes `psql` to exit nonzero;
 a passing run emits `All four synthetic fixture smoke checks passed`.
 This validates the imported fixture and daily summary, not the full reporting
 query parity or any production environment.
+
+The daily-view parity script (`04_daily_view_parity.sql`) independently
+aggregates base events by date, category and severity, then compares both
+directions with `EXCEPT ALL`. It raises an exception on any mismatch and
+emits `Daily view group parity passed` on success. This checks group-level
+counts and rounded mean resolution times, not just overall totals.
+These commands are a validation procedure, not evidence that PostgreSQL
+has already been executed successfully.
 
 To stop the local service without deleting its persistent database volume:
 
